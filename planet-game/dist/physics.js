@@ -12,6 +12,17 @@ const PLANETS = [
   {name:'红巨星',r:94,color:'#f58b78',shade:'#c64f64'},
   {name:'黑洞',r:104,color:'#42345e',shade:'#21182f'}
 ];
+const FRUITS=[
+  {name:'蓝莓',r:19,color:'#687bd1',shade:'#394b99'},
+  {name:'樱桃',r:25,color:'#ed526e',shade:'#b62448'},
+  {name:'草莓',r:32,color:'#ff716e',shade:'#cf3a4f'},
+  {name:'猕猴桃',r:40,color:'#a6d85b',shade:'#8d673e'},
+  {name:'苹果',r:49,color:'#f55d4d',shade:'#bc343a'},
+  {name:'香蕉',r:59,color:'#ffe17a',shade:'#e6aa34'},
+  {name:'哈密瓜',r:70,color:'#f2c784',shade:'#a4a762'},
+  {name:'菠萝',r:83,color:'#f5ca4c',shade:'#cf932c'},
+  {name:'大西瓜',r:99,color:'#74bd65',shade:'#287e4d'}
+];
 const DOUBLE_COLORS=[
   '#cbc4d4','#f6a992','#f7d468','#91b5ee','#78cfca','#9cd482',
   '#c5a2ee','#f3b56d','#f294bd','#b9d26b','#79cbe8','#ee8b88',
@@ -25,6 +36,7 @@ function maxLevel(mode){
   switch(baseMode(mode)){
     case 'number':return Number.MAX_SAFE_INTEGER;
     case 'letter':return 25;
+    case 'fruit':return FRUITS.length-1;
     case 'double':return 52; // 2**52 is the last power of two within the safe integer range.
     default:return PLANETS.length-1;
   }
@@ -33,6 +45,7 @@ const glyphShapes=new Map();
 function bodySpec(level,mode='planet'){
   mode=baseMode(mode);
   if(mode==='planet')return PLANETS[level];
+  if(mode==='fruit')return FRUITS[level];
   if(mode==='double'){
     const color=DOUBLE_COLORS[level%DOUBLE_COLORS.length];
     return {name:String(2**level),r:bodyRadius(level,mode),color,shade:'#766583'};
@@ -40,7 +53,7 @@ function bodySpec(level,mode='planet'){
   const name=mode==='letter'?String.fromCharCode(65+level):String(level);
   return {...PLANETS[level%PLANETS.length],name,r:Math.min(104,19+level*7)};
 }
-function bodyRadius(level,mode='planet'){return mode!=='planet'?Math.min(104,19+level*7):PLANETS[level].r;}
+function bodyRadius(level,mode='planet'){return mode==='fruit'?FRUITS[level].r:mode!=='planet'?Math.min(104,19+level*7):PLANETS[level].r;}
 // Upright glyphs use a low-resolution compound-circle outline, including holes.
 // ponytail: 32px masks keep CPU bounded; use polygon rigid bodies if rotation is added.
 function setGlyphShape(level,mode,pixels){
@@ -105,4 +118,4 @@ function advance(balls,onMerge,mode='planet'){
     }
   }
 }
-if(typeof module!=='undefined')module.exports={baseMode,isGlyphMode,maxLevel,glyphShapes,setGlyphShape,bodyBounds,hitBody,contact,bodySpec,bodyRadius,shakeBodies,PLANETS,makePlanet,advance,WIDTH,HEIGHT,LIMIT};
+if(typeof module!=='undefined')module.exports={baseMode,isGlyphMode,maxLevel,glyphShapes,setGlyphShape,bodyBounds,hitBody,contact,bodySpec,bodyRadius,shakeBodies,PLANETS,FRUITS,makePlanet,advance,WIDTH,HEIGHT,LIMIT};

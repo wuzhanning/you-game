@@ -100,7 +100,7 @@ public final class NativeActivity extends Activity {
                 b.setNextFocusDownId(nextRow>=cards.length?200:100+Math.min(cards.length-1,nextRow+col));
             }
         }
-        Button legacy=new Button(this); legacy.setId(200); legacy.setAllCaps(false); legacy.setText("星球碰碰乐  ↗   打开原有游戏"); legacy.setTextSize(15); legacy.setTextColor(0xff71cbd5);
+        Button legacy=new Button(this); legacy.setId(200); legacy.setAllCaps(false); legacy.setText("水果合成 · 星球碰碰乐  ↗   打开合成游戏"); legacy.setTextSize(15); legacy.setTextColor(0xff71cbd5);
         legacy.setBackground(background(0xff18283d,false));
         legacy.setOnFocusChangeListener((v,f)->legacy.setBackground(background(f?0xff304761:0xff18283d,f)));
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(48)); lp.topMargin=dp(12); root.addView(legacy,lp);

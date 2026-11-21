@@ -180,6 +180,28 @@ vm.runInContext("useShake();shakeBodies(balls,shakeTicks);switchMode('planet');s
 assert.equal(vm.runInContext('balls[0].level',app),1);assert.equal(vm.runInContext('shakes',app),2);assert.equal(vm.runInContext('shakeTicks',app),48);
 console.log('PASS: complete app startup, numeric rendering, real merge callbacks and mode round-trip');
 
+// Every requested fruit pair merges once, and watermelons remain the final fruit.
+const fruitNames=['蓝莓','樱桃','草莓','猕猴桃','苹果','香蕉','哈密瓜','菠萝','大西瓜'];
+assert.equal(maxLevel('fruit'),8);
+for(let l=0;l<9;l++){
+  assert.equal(bodySpec(l,'fruit').name,fruitNames[l]);
+  if(l)assert(bodyRadius(l,'fruit')>bodyRadius(l-1,'fruit'));
+  const pair=[makePlanet(l,190,400),makePlanet(l,210,400)];let mergedLevel=-1;
+  advance(pair,b=>mergedLevel=b.level,'fruit');
+  assert.equal(pair.length,l===8?2:1);assert.equal(mergedLevel,l===8?-1:l+1);
+}
+const unlikeFruit=[makePlanet(0,190,400),makePlanet(1,210,400)];
+advance(unlikeFruit,()=>assert.fail('different fruits cannot merge'),'fruit');
+vm.runInContext("switchMode('fruit');balls=[makePlanet(0,190,400),makePlanet(0,210,400)];advance(balls,merged,mode);draw();saveGame();",app);
+assert.equal(nodes['planet-list'].children.length,9);assert.match(nodes['mode-picker'].textContent,/水果/);
+assert.equal(nodes['goal-title'].textContent,'合成大西瓜');
+assert.deepEqual(nodes['planet-list'].children.map(item=>item.querySelector('span').textContent),fruitNames);
+vm.runInContext("switchMode('planet');switchMode('fruit');draw();",app);
+assert.equal(vm.runInContext('balls[0].level',app),1);assert.equal(vm.runInContext('score',app),10);
+assert.equal(vm.runInContext('bombs',app),0,'fruit saves receive no legacy bomb refills');
+vm.runInContext("switchMode('number');",app);
+console.log('PASS: all nine fruits, eight exact merges, increasing sizes, watermelon cap, rendering and independent saves');
+
 // The same collision engine drives the new mode, with independent labels and saves.
 assert.match(html,/data-mode="double">倍增数字球/);
 vm.runInContext(`switchMode('double');drop();cooldown=0;drop();
