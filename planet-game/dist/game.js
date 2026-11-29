@@ -54,9 +54,55 @@ function paintFruit(c,l,r){
     c.fillStyle='#438b47';c.beginPath();c.ellipse(r*.2,-r*.8,r*.27,r*.1,-.5,0,Math.PI*2);c.fill();
   }
 }
+// Draw inside the circular collision boundary; cached alongside the other sprites.
+function paintOcean(c,l,r){
+  const p=OCEAN[l];circle(c,0,0,r,p.color);
+  c.save();c.scale(r,r);c.fillStyle=p.shade;c.strokeStyle=p.shade;c.lineWidth=.07;c.lineCap='round';
+  const oval=(x,y,rx,ry,color=p.shade)=>{c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill();};
+  const line=(x,y,xx,yy)=>{c.beginPath();c.moveTo(x,y);c.lineTo(xx,yy);c.stroke();};
+  const triangle=(x,y,xx,yy,xxx,yyy)=>{c.beginPath();c.moveTo(x,y);c.lineTo(xx,yy);c.lineTo(xxx,yyy);c.closePath();c.fill();};
+  if(l===0){
+    c.lineWidth=.24;c.beginPath();c.arc(-.03,-.08,.42,-.5,Math.PI*1.35);c.stroke();
+    c.lineWidth=.045;line(.34,-.28,.65,-.62);line(.34,-.28,.76,-.32);
+    triangle(-.42,.25,-.73,.18,-.6,.55);
+    for(let i=0;i<4;i++)line(-.3+i*.17,.2,-.37+i*.17,.5);
+    oval(.3,-.3,.05,.05,'#393d50');
+  }else if(l===1){
+    c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?.32:.82;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}c.closePath();c.fill();
+    for(let i=0;i<5;i++){const a=i*Math.PI*2/5-Math.PI/2;oval(Math.cos(a)*.46,Math.sin(a)*.46,.06,.06,'#ffe5ad');}
+  }else if(l===2){
+    for(let side of [-1,1]){for(let j=0;j<3;j++)line(side*.3,j*.18,side*.72,j*.24-.12);oval(side*.59,-.32,.2,.21);}
+    oval(0,.1,.46,.32);oval(-.19,-.25,.06,.12);oval(.19,-.25,.06,.12);
+  }else if(l===3){
+    oval(.57,-.13,.22,.18);for(let x of [-.35,.35])for(let y of [-.43,.43])oval(x,y,.18,.15);
+    oval(0,0,.48,.54);oval(0,0,.31,.36,'#9bc779');
+    c.lineWidth=.035;line(-.25,-.2,.25,.2);line(.25,-.2,-.25,.2);
+  }else if(l===4){
+    triangle(-.3,0,-.78,-.45,-.78,.45);oval(.12,0,.54,.36);triangle(0,-.25,-.1,-.6,.35,-.27);
+    oval(.4,-.06,.07,.07,'#393d50');
+  }else if(l===5){
+    for(let i=0;i<14;i++){const a=i*Math.PI/7;triangle(Math.cos(a)*.57,Math.sin(a)*.57,Math.cos(a-.1)*.82,Math.sin(a-.1)*.82,Math.cos(a+.12)*.57,Math.sin(a+.12)*.57);}
+    oval(0,0,.62,.6);oval(0,.24,.45,.26,'#fff7d5');
+    for(let x of [-.25,0,.25])oval(x,-.26,.04,.04,'#756d42');
+  }else if(l===6){
+    oval(-.12,.2,.46,.46);oval(.13,-.32,.34,.33);oval(.36,-.2,.19,.12,'#e6d5c1');
+    oval(-.48,.47,.28,.1);oval(.27,.45,.28,.12);oval(.38,-.27,.06,.05,'#393d50');
+    c.lineWidth=.025;for(let i=0;i<3;i++)line(.35,-.17+i*.06,.65,-.23+i*.12);
+  }else{
+    triangle(-.43,.04,-.84,-.26,-.76,.36);oval(.08,.02,.6,.31);
+    triangle(-.05,-.2,.13,-.62,.29,-.2);triangle(.06,.23,.32,.52,.39,.19);
+    if(l===7){oval(.62,0,.24,.09);c.fillStyle=p.shade;}
+    if(l===8){oval(.35,-.04,.13,.08,'#fff');oval(.06,.17,.34,.12,'#fff');}
+    if(l===9){oval(.29,.13,.33,.13,'#9fc6e5');c.strokeStyle='#397bb5';c.lineWidth=.025;for(let j=0;j<3;j++)line(.05,.1+j*.06,.52,.1+j*.04);}
+    oval(.47,-.09,.045,.045,'#233247');
+  }
+  if([1,2,3,5].includes(l)){oval(-.15,-.04,.045,.055,'#393d50');oval(.15,-.04,.045,.055,'#393d50');}
+  c.restore();
+}
 function planet(c,l,x,y,r,label){
   const p=kind(l);c.save();c.translate(x,y);
   if(isGlyphMode(mode)){paintGlyph(c,l,0,0,r,mode,p.shade);c.restore();return;}
+  if(mode==='ocean'){paintOcean(c,l,r);c.restore();return;}
   if(mode==='fruit'){paintFruit(c,l,r);c.restore();return;}
   if(mode!=='planet'){
     circle(c,0,0,r,p.color);c.strokeStyle=p.shade;c.lineWidth=2;c.beginPath();c.arc(0,0,r-1,0,Math.PI*2);c.stroke();
@@ -92,9 +138,9 @@ function planet(c,l,x,y,r,label){
 function drawSmall(el,l,r=20,label){const c=el.getContext('2d');c.clearRect(0,0,el.width,el.height);planet(c,l,el.width/2,el.height/2,r,label);}
 function buildCollection(){
   const list=$('planet-list'),type=baseMode(mode);
-  const count=type==='double'?18:type==='letter'?26:type==='fruit'?FRUITS.length:PLANETS.length;
-  list.className=['double','fruit'].includes(type)?'double-collection':'';
-  $('help-dialog').className=['double','fruit'].includes(type)?'double-help':'';
+  const count=type==='double'?18:type==='letter'?26:type==='fruit'?FRUITS.length:type==='ocean'?OCEAN.length:PLANETS.length;
+  list.className=type==='ocean'?'double-collection ocean-collection':['double','fruit'].includes(type)?'double-collection':'';
+  $('help-dialog').className=['double','fruit','ocean'].includes(type)?'double-help':'';
   list.textContent='';
   for(let l=0;l<count;l++){
     const label=type==='double'&&l>=14?2**(l-10)+'K':kind(l).name;
@@ -110,22 +156,23 @@ function update(){
   updateBomb();
   $('score').innerHTML=score+'<span>颗</span>';$('best').textContent=best;
   const type=baseMode(mode);
-  $('found').textContent=type==='fruit'?discovered.size+' / '+FRUITS.length+' 已发现':type==='planet'?discovered.size+' / '+PLANETS.length+' 已发现':
+  $('found').textContent=type==='ocean'?discovered.size+' / '+OCEAN.length+' 已发现':type==='fruit'?discovered.size+' / '+FRUITS.length+' 已发现':type==='planet'?discovered.size+' / '+PLANETS.length+' 已发现':
     (type==='letter'?'最高字母 ':'最大数字 ')+kind(Math.max(0,...discovered)).name;
-  const label=type==='fruit'?'水果合成':type==='double'?'倍增数字球':type==='letter'?'字母模式':type==='number'?'数字模式':'星球模式';
+  const label=type==='ocean'?'海洋动物合成':type==='fruit'?'水果合成':type==='double'?'倍增数字球':type==='letter'?'字母模式':type==='number'?'数字模式':'星球模式';
   $('mode-picker').textContent=(isGlyphMode(mode)?'字形·':'')+label+' ▾';
   canvas.setAttribute('aria-label',label+'。左右方向键移动，空格投放，S 摇一摇，B 炸弹，M 切换模式。');
-  $('collection-title').textContent=type==='fruit'?'水果成长图鉴 · 蓝莓到大西瓜':type==='letter'?'字母成长图鉴 A–Z':type==='double'?'倍增数字球图鉴':type==='number'?'数字成长图鉴（可继续升级）':'星球成长图鉴';
-  const fruit=type==='fruit';
-  $('game-title').textContent=fruit?'水果合成乐':'星球碰碰乐';
-  $('game-tagline').textContent=fruit?'从一颗蓝莓开始，合成你的大西瓜！':'让一样的星球碰一碰，合成更大的惊喜！';
-  $('goal-title').textContent=fruit?'合成大西瓜':'遇见蓝色地球';
-  $('help-intro').textContent=fruit?'左右移动选择位置，确认或轻点投放水果。两个相同水果合成下一级，从蓝莓开始，向大西瓜出发！':'移动鼠标或手指选好位置，轻点投放。两颗相同的小伙伴碰在一起，就会合成更大的小伙伴！';
-  $('hint').textContent=fruit?'↔ 移动选位置 · 轻点放下水果':'↔ 移动选位置 · 轻点放下星球';
-  drawSmall(goal,fruit?8:4,63);
+  $('collection-title').textContent=type==='ocean'?'海洋动物图鉴 · 虾到蓝鲸':type==='fruit'?'水果成长图鉴 · 蓝莓到大西瓜':type==='letter'?'字母成长图鉴 A–Z':type==='double'?'倍增数字球图鉴':type==='number'?'数字成长图鉴（可继续升级）':'星球成长图鉴';
+  const fruit=type==='fruit',ocean=type==='ocean';
+  $('game-title').textContent=ocean?'海洋动物合成':fruit?'水果合成乐':'星球碰碰乐';
+  $('game-tagline').textContent=ocean?'从一只虾开始，合成大蓝鲸！':fruit?'从一颗蓝莓开始，合成你的大西瓜！':'让一样的星球碰一碰，合成更大的惊喜！';
+  $('goal-title').textContent=ocean?'合成蓝鲸':fruit?'合成大西瓜':'遇见蓝色地球';
+  $('help-intro').textContent=ocean?'左右移动选位置，确认或轻点投放。两个相同海洋动物合成下一级，蓝鲸是终点！':fruit?'左右移动选择位置，确认或轻点投放水果。两个相同水果合成下一级，从蓝莓开始，向大西瓜出发！':'移动鼠标或手指选好位置，轻点投放。两颗相同的小伙伴碰在一起，就会合成更大的小伙伴！';
+  $('hint').textContent=ocean?'↔ 移动选位置 · 轻点放下海洋动物':fruit?'↔ 移动选位置 · 轻点放下水果':'↔ 移动选位置 · 轻点放下星球';
+  drawSmall(goal,ocean?9:fruit?8:4,63);
   demo.clearRect(0,0,220,72);planet(demo,0,32,36,19);planet(demo,0,89,36,19);planet(demo,1,180,36,26);demo.font='18px system-ui';demo.fillStyle='#b0a4b9';demo.fillText('+',57,41);demo.fillText('→',125,41);
   const count=[0,1,2,3,4].filter(l=>discovered.has(l)).length;
   $('progress').style.width=count/5*100+'%';$('progress-text').textContent=discovered.has(4)?'地球已发现，继续探索吧！':'已发现 '+count+' / 5 种星球';
+  if(ocean){$('progress').style.width=discovered.size/OCEAN.length*100+'%';$('progress-text').textContent=discovered.has(9)?'蓝鲸已合成，太棒啦！':'已发现 '+discovered.size+' / 10 种海洋动物';}
   if(fruit){$('progress').style.width=discovered.size/FRUITS.length*100+'%';$('progress-text').textContent=discovered.has(8)?'大西瓜已合成，太棒啦！':'已发现 '+discovered.size+' / 9 种水果';}
   [...$('planet-list').children].forEach((el,i)=>{el.className='planet-item '+(discovered.has(i)?'active':'locked');});drawSmall($('next'),nextLevel,15);
 }
@@ -210,7 +257,7 @@ function grantShakeGift(){
   }catch(error){$('save-status').textContent='摇一摇补给未保存，请检查浏览器存储后重试';return false;}
 }
 function merged(b){const earned=Math.min(Number.MAX_SAFE_INTEGER,2**Math.min(b.level,50)*5);score=Math.min(Number.MAX_SAFE_INTEGER,score+earned);discovered.add(b.level);if(score>best)best=score;
-  $('status').textContent=(mode==='fruit'&&b.level===8?'✦ 太棒啦！合成终极大西瓜！ ':'✦ 好棒！合成了')+kind(b.level).name+'，收获 '+earned+' 颗星光';
+  $('status').textContent=(mode==='ocean'&&b.level===9?'✦ 太棒啦！合成终极蓝鲸！ ':mode==='fruit'&&b.level===8?'✦ 太棒啦！合成终极大西瓜！ ':'✦ 好棒！合成了')+kind(b.level).name+'，收获 '+earned+' 颗星光';
   mergeCount++;if(mergeCount===5){mergeCount=0;shakes++;$('status').textContent+=' · 摇一摇 +1';}
   if(b.level===(baseMode(mode)==='letter'?3:7)){bombs++;$('status').textContent+=' · 获得 1 颗炸弹！';}
   for(let i=0;i<12;i++){const a=i*Math.PI/6;particles.push({x:b.x,y:b.y,vx:Math.cos(a)*3,vy:Math.sin(a)*3,life:36,color:kind(b.level).shade});}beep('merge',b.level);update();saveGame();
@@ -230,15 +277,15 @@ function flushDrop(){
 function drop(x=aim){if(classicActive||bombMode||paused||ended||cooldown>0||document.querySelector('dialog[open]'))return false;const r=kind(level).r;aim=Math.max(r+9,Math.min(WIDTH-r-9,x));balls.push(makePlanet(level,aim,45));discovered.add(level);level=nextLevel;nextLevel=Math.floor(Math.random()*3);cooldown=42;$('hint').style.opacity=0;beep('drop');update();saveGame();return true;}
 function setOverlay(title,copy,button){$('overlay-title').textContent=title;$('overlay-copy').textContent=copy;$('resume').textContent=button;$('overlay').hidden=false;}
 function togglePause(){if(ended)return;pendingDrop=null;bombMode=false;paused=!paused;updateBomb();$('pause').textContent=paused?'▷ 继续':'Ⅱ 暂停';if(paused)setOverlay('休息一下','小星球会在这里等你','继续探索');else $('overlay').hidden=true;saveGame();}
-function reset(persist=true){pendingDrop=null;shakes=3;mergeCount=0;shakeTicks=0;bombs=0;bombMode=false;bombTarget=0;balls=[];particles=[];score=0;level=0;nextLevel=0;aim=240;paused=false;ended=false;cooldown=0;overTicks=0;discovered=new Set([0]);$('overlay').hidden=true;$('pause').textContent='Ⅱ 暂停';$('hint').style.opacity=1;$('status').textContent=mode==='fruit'?'✧ 两个相同水果合成下一级，从蓝莓向大西瓜出发！':mode==='double'?'✧ 两颗相同的数字球相碰，合成翻倍！':baseMode(mode)==='letter'?'✧ 两个相同字母合成下一个字母，向 Z 出发！':baseMode(mode)==='number'?'✧ 两个相同数字合成下一个数字':'✧ 两颗相同的星球，会变成一颗新星球';update();if(persist){saveGame();beep('start');}}
-function isDropMode(value){return ['planet','fruit','number','double','letter','number-glyph','letter-glyph'].includes(value);}
+function reset(persist=true){pendingDrop=null;shakes=3;mergeCount=0;shakeTicks=0;bombs=0;bombMode=false;bombTarget=0;balls=[];particles=[];score=0;level=0;nextLevel=0;aim=240;paused=false;ended=false;cooldown=0;overTicks=0;discovered=new Set([0]);$('overlay').hidden=true;$('pause').textContent='Ⅱ 暂停';$('hint').style.opacity=1;$('status').textContent=mode==='ocean'?'✧ 两个相同海洋动物合成下一级，从虾向蓝鲸出发！':mode==='fruit'?'✧ 两个相同水果合成下一级，从蓝莓向大西瓜出发！':mode==='double'?'✧ 两颗相同的数字球相碰，合成翻倍！':baseMode(mode)==='letter'?'✧ 两个相同字母合成下一个字母，向 Z 出发！':baseMode(mode)==='number'?'✧ 两个相同数字合成下一个数字':'✧ 两颗相同的星球，会变成一颗新星球';update();if(persist){saveGame();beep('start');}}
+function isDropMode(value){return ['planet','fruit','ocean','number','double','letter','number-glyph','letter-glyph'].includes(value);}
 function switchMode(next){
   if(!isDropMode(next))return false;
   if(next===mode)return true;
   if(!saveGame())return false;
   mode=next;best=0;bombGiftClaimed=false;shakeGiftClaimed=false;bombRefill20261105=false;
   try{const n=Number(localStorage.getItem(mode+'-best'));if(Number.isSafeInteger(n)&&n>=0)best=n;localStorage.setItem('game-mode',mode);}catch(error){}
-  planetSprites.clear();lastDrawKey='';reset(false);if(restoreGame()&&!['double','fruit'].includes(mode))refillBombs();buildCollection();update();return true;
+  planetSprites.clear();lastDrawKey='';reset(false);if(restoreGame()&&!['double','fruit','ocean'].includes(mode))refillBombs();buildCollection();update();return true;
 }
 function useShake(){
   if(shakes<1||shakeTicks>0||bombMode||paused||ended||balls.length===0||document.querySelector('dialog[open]'))return false;
@@ -444,4 +491,4 @@ window.addEventListener('pageshow',wakeFrames);
 setInterval(()=>{if(!classicActive&&!paused&&!ended&&!document.hidden)saveGame();},1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!classicActive&&!paused&&!ended)togglePause();saveGame();stopFrames();audioContext&&audioContext.suspend().catch(()=>{});}else wakeFrames();});
 if(document.modelContext&&document.modelContext.registerTool){try{Promise.resolve(document.modelContext.registerTool({name:'drop_planet',description:'在当前游戏横坐标 0 到 480 的位置投放一颗星球。',inputSchema:{type:'object',properties:{x:{type:'number',minimum:0,maximum:480}},required:['x'],additionalProperties:false},annotations:{readOnlyHint:false},execute(input){if(!input||typeof input.x!=='number'||!Number.isFinite(input.x)||input.x<0||input.x>480)throw new Error('x 必须在 0 到 480 之间');const dropped=drop(input.x);return {dropped,score,planetCount:balls.length};}})).catch(()=>{});}catch(error){}}
-if(restoreGame()&&!['double','fruit'].includes(mode)){grantBombGift();grantShakeGift();refillBombs();}buildCollection();soundButton();update();wakeFrames();
+if(restoreGame()&&!['double','fruit','ocean'].includes(mode)){grantBombGift();grantShakeGift();refillBombs();}buildCollection();soundButton();update();wakeFrames();

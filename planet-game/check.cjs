@@ -202,6 +202,25 @@ assert.equal(vm.runInContext('bombs',app),0,'fruit saves receive no legacy bomb 
 vm.runInContext("switchMode('number');",app);
 console.log('PASS: all nine fruits, eight exact merges, increasing sizes, watermelon cap, rendering and independent saves');
 
+const oceanNames=['虾','海星','螃蟹','海龟','小鱼','河豚','海狮','海豚','虎鲸','蓝鲸'];
+assert.equal(maxLevel('ocean'),9);
+for(let l=0;l<10;l++){
+  assert.equal(bodySpec(l,'ocean').name,oceanNames[l]);
+  if(l)assert(bodyRadius(l,'ocean')>bodyRadius(l-1,'ocean'));
+  const pair=[makePlanet(l,190,400),makePlanet(l,210,400)];let result=-1;
+  advance(pair,b=>result=b.level,'ocean');assert.equal(result,l===9?-1:l+1);assert.equal(pair.length,l===9?2:1);
+}
+const differentAnimals=[makePlanet(0,190,400),makePlanet(1,210,400)];
+advance(differentAnimals,()=>assert.fail('different animals merged'),'ocean');
+vm.runInContext("switchMode('ocean');balls=[makePlanet(0,190,400),makePlanet(0,210,400)];advance(balls,merged,mode);draw();saveGame();",app);
+assert.deepEqual(nodes['planet-list'].children.map(item=>item.querySelector('span').textContent),oceanNames);
+assert.equal(nodes['goal-title'].textContent,'合成蓝鲸');
+vm.runInContext("switchMode('fruit');switchMode('ocean');draw();",app);
+assert.equal(vm.runInContext('balls[0].level',app),1);assert.equal(vm.runInContext('score',app),10);
+assert.equal(vm.runInContext('bombs',app),0);
+vm.runInContext("switchMode('number');",app);
+console.log('PASS: ocean chain, blue whale cap, unequal collisions, sprites, collection and independent save');
+
 // The same collision engine drives the new mode, with independent labels and saves.
 assert.match(html,/data-mode="double">倍增数字球/);
 vm.runInContext(`switchMode('double');drop();cooldown=0;drop();

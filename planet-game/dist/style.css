@@ -65,3 +65,5 @@ body.play-screen{min-height:100vh;min-height:100dvh;--board-height:max(160px,min
 .double-collection .planet-item:after{display:none}
 @media(max-width:649px){.play-screen dialog #planet-list.double-collection{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:650px) and (orientation:portrait){#classic{padding:4px 0}.classic-panel{width:100%;max-width:430px;margin:0 0 14px}.classic-panel h1{font-size:28px}.classic-panel p{margin:6px 0}#classic-board{width:calc(100vw - 28px);height:calc(100vw - 28px)}.classic-tile{font-size:24px}}
+
+.play-screen dialog #planet-list.ocean-collection{grid-template-columns:repeat(5,minmax(0,1fr))}
