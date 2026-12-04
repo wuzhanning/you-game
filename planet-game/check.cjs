@@ -221,6 +221,25 @@ assert.equal(vm.runInContext('bombs',app),0);
 vm.runInContext("switchMode('number');",app);
 console.log('PASS: ocean chain, blue whale cap, unequal collisions, sprites, collection and independent save');
 
+const plantNames=['种子','嫩芽','小草','三叶草','蕨类','向日葵','仙人掌','灌木','小树','大树'];
+assert.equal(maxLevel('plant'),9);
+for(let l=0;l<10;l++){
+  assert.equal(bodySpec(l,'plant').name,plantNames[l]);
+  if(l)assert(bodyRadius(l,'plant')>bodyRadius(l-1,'plant'));
+  const pair=[makePlanet(l,190,400),makePlanet(l,210,400)];let result=-1;
+  advance(pair,b=>result=b.level,'plant');assert.equal(result,l===9?-1:l+1);assert.equal(pair.length,l===9?2:1);
+}
+const differentPlants=[makePlanet(0,190,400),makePlanet(1,210,400)];
+advance(differentPlants,()=>assert.fail('different plants merged'),'plant');
+vm.runInContext("switchMode('plant');balls=[makePlanet(0,190,400),makePlanet(0,210,400)];advance(balls,merged,mode);draw();saveGame();",app);
+assert.deepEqual(nodes['planet-list'].children.map(item=>item.querySelector('span').textContent),plantNames);
+assert.equal(nodes['goal-title'].textContent,'合成大树');
+vm.runInContext("switchMode('fruit');switchMode('plant');draw();",app);
+assert.equal(vm.runInContext('balls[0].level',app),1);assert.equal(vm.runInContext('score',app),10);
+assert.equal(vm.runInContext('bombs',app),0);
+vm.runInContext("switchMode('number');",app);
+console.log('PASS: plant chain, big tree cap, unequal collisions, sprites, collection and independent save');
+
 // The same collision engine drives the new mode, with independent labels and saves.
 assert.match(html,/data-mode="double">倍增数字球/);
 vm.runInContext(`switchMode('double');drop();cooldown=0;drop();

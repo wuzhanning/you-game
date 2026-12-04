@@ -12,6 +12,18 @@ const PLANETS = [
   {name:'红巨星',r:94,color:'#f58b78',shade:'#c64f64'},
   {name:'黑洞',r:104,color:'#42345e',shade:'#21182f'}
 ];
+const PLANTS=[
+  {name:'种子',r:18,color:'#f0dfc5',shade:'#91633e'},
+  {name:'嫩芽',r:24,color:'#e5f4bc',shade:'#80b75a'},
+  {name:'小草',r:31,color:'#ddf2cf',shade:'#5fac65'},
+  {name:'三叶草',r:39,color:'#c8ebd4',shade:'#3c9b68'},
+  {name:'蕨类',r:47,color:'#d8e9bf',shade:'#608d42'},
+  {name:'向日葵',r:56,color:'#fff0b3',shade:'#e7b63e'},
+  {name:'仙人掌',r:65,color:'#d3eadb',shade:'#468f76'},
+  {name:'灌木',r:74,color:'#dce7ae',shade:'#88a443'},
+  {name:'小树',r:84,color:'#c0e5ce',shade:'#4a986a'},
+  {name:'大树',r:96,color:'#acd9c9',shade:'#2b785a'}
+];
 const OCEAN=[
   {name:'虾',r:18,color:'#ffe0d5',shade:'#e47e66'},
   {name:'海星',r:24,color:'#ffe5ad',shade:'#e7a444'},
@@ -50,6 +62,7 @@ function maxLevel(mode){
     case 'letter':return 25;
     case 'fruit':return FRUITS.length-1;
     case 'ocean':return OCEAN.length-1;
+    case 'plant':return PLANTS.length-1;
     case 'double':return 52; // 2**52 is the last power of two within the safe integer range.
     default:return PLANETS.length-1;
   }
@@ -60,6 +73,7 @@ function bodySpec(level,mode='planet'){
   if(mode==='planet')return PLANETS[level];
   if(mode==='fruit')return FRUITS[level];
   if(mode==='ocean')return OCEAN[level];
+  if(mode==='plant')return PLANTS[level];
   if(mode==='double'){
     const color=DOUBLE_COLORS[level%DOUBLE_COLORS.length];
     return {name:String(2**level),r:bodyRadius(level,mode),color,shade:'#766583'};
@@ -67,7 +81,7 @@ function bodySpec(level,mode='planet'){
   const name=mode==='letter'?String.fromCharCode(65+level):String(level);
   return {...PLANETS[level%PLANETS.length],name,r:Math.min(104,19+level*7)};
 }
-function bodyRadius(level,mode='planet'){return mode==='ocean'?OCEAN[level].r:mode==='fruit'?FRUITS[level].r:mode!=='planet'?Math.min(104,19+level*7):PLANETS[level].r;}
+function bodyRadius(level,mode='planet'){return mode==='plant'?PLANTS[level].r:mode==='ocean'?OCEAN[level].r:mode==='fruit'?FRUITS[level].r:mode!=='planet'?Math.min(104,19+level*7):PLANETS[level].r;}
 // Upright glyphs use a low-resolution compound-circle outline, including holes.
 // ponytail: 32px masks keep CPU bounded; use polygon rigid bodies if rotation is added.
 function setGlyphShape(level,mode,pixels){
@@ -132,4 +146,4 @@ function advance(balls,onMerge,mode='planet'){
     }
   }
 }
-if(typeof module!=='undefined')module.exports={baseMode,isGlyphMode,maxLevel,glyphShapes,setGlyphShape,bodyBounds,hitBody,contact,bodySpec,bodyRadius,shakeBodies,PLANETS,FRUITS,OCEAN,makePlanet,advance,WIDTH,HEIGHT,LIMIT};
+if(typeof module!=='undefined')module.exports={baseMode,isGlyphMode,maxLevel,glyphShapes,setGlyphShape,bodyBounds,hitBody,contact,bodySpec,bodyRadius,shakeBodies,PLANETS,FRUITS,OCEAN,PLANTS,makePlanet,advance,WIDTH,HEIGHT,LIMIT};
